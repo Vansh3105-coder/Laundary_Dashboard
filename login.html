@@ -1,0 +1,250 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | LaundryDesk</title>
+
+    <link rel="stylesheet" href="assets/css/variables.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/components.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+            background: var(--bg-primary, #f5f6fa);
+            font-family: inherit;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+            padding: 40px;
+            background: var(--bg-card, #ffffff);
+            border: 1px solid var(--border-color, #e5e7eb);
+            border-radius: 18px;
+            box-shadow: 0 15px 45px rgba(0,0,0,0.07);
+        }
+
+        .login-brand {
+            margin-bottom: 32px;
+            text-align: center;
+        }
+
+        .login-brand h1 {
+            margin: 0 0 8px;
+            font-size: 28px;
+        }
+
+        .login-brand p {
+            margin: 0;
+            color: var(--text-secondary, #777);
+        }
+
+        .login-form {
+            display: grid;
+            gap: 18px;
+        }
+
+        .login-field label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .login-field input {
+            width: 100%;
+            padding: 13px 14px;
+            border: 1px solid var(--border-color, #ddd);
+            border-radius: 9px;
+            font: inherit;
+            outline: none;
+        }
+
+        .login-field input:focus {
+            border-color: var(--primary, #6750a4);
+        }
+
+        .password-wrap {
+            display: flex;
+            gap: 8px;
+        }
+
+        .password-wrap input {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .password-wrap button {
+            padding: 0 12px;
+            border: 1px solid var(--border-color, #ddd);
+            border-radius: 9px;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        .login-button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 9px;
+            background: var(--primary, #6750a4);
+            color: white;
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .login-button:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .login-error {
+            display: none;
+            padding: 12px;
+            border-radius: 8px;
+            background: #fff0f0;
+            color: #b42318;
+            font-size: 14px;
+        }
+
+        .login-footer {
+            margin-top: 24px;
+            text-align: center;
+            color: var(--text-secondary, #777);
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="login-card">
+
+        <div class="login-brand">
+            <h1>LaundryDesk</h1>
+            <p>Sign in to manage your laundry business</p>
+        </div>
+
+        <form class="login-form" id="loginForm">
+
+            <div class="login-field">
+                <label for="email">Email address</label>
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="Enter your email"
+                    autocomplete="username"
+                    required
+                >
+            </div>
+
+            <div class="login-field">
+                <label for="password">Password</label>
+
+                <div class="password-wrap">
+                    <input
+                        type="password"
+                        id="password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required
+                    >
+
+                    <button type="button" id="togglePassword">
+                        Show
+                    </button>
+                </div>
+            </div>
+
+            <div class="login-error" id="loginError"></div>
+
+            <button type="submit" class="login-button" id="loginButton">
+                Sign In
+            </button>
+
+        </form>
+
+        <div class="login-footer">
+            Authorized access only
+        </div>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="assets/js/supabase.js"></script>
+
+    
+    <script>
+        const passwordInput = document.getElementById("password");
+        const togglePassword = document.getElementById("togglePassword");
+
+        const loginForm = document.getElementById("loginForm");
+        const loginButton = document.getElementById("loginButton");
+        const loginError = document.getElementById("loginError");
+
+        // Show / hide password
+        togglePassword.addEventListener("click", () => {
+            const hidden = passwordInput.type === "password";
+
+            passwordInput.type = hidden ? "text" : "password";
+            togglePassword.textContent = hidden ? "Hide" : "Show";
+        });
+
+        // Check whether user is already logged in
+        async function checkExistingSession() {
+            const { data: { session }, error } = await db.auth.getSession();
+
+            if (!error && session) {
+                window.location.href = "index.html";
+            }
+        }
+
+        checkExistingSession();
+
+        // Handle login
+        loginForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            loginError.style.display = "none";
+            loginButton.disabled = true;
+            loginButton.textContent = "Signing in...";
+
+            const email = document.getElementById("email").value.trim();
+            const password = passwordInput.value;
+
+            try {
+                const { data, error } = await db.auth.signInWithPassword({
+                    email,
+                    password
+                });
+
+                if (error) {
+                    throw error;
+                }
+
+                if (data.session) {
+                    window.location.href = "index.html";
+                }
+
+            } catch (error) {
+                loginError.textContent = error.message || "Login failed. Please try again.";
+                loginError.style.display = "block";
+            } finally {
+                loginButton.disabled = false;
+                loginButton.textContent = "Sign In";
+            }
+        });
+    </script>
+</body>
+</html>
+
