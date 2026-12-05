@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Payments — LaundryDesk</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/images/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/variables.css" />
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  <link rel="stylesheet" href="../assets/css/layout.css" />
+  <link rel="stylesheet" href="../assets/css/components.css" />
+  <link rel="stylesheet" href="../assets/css/dashboard.css" />
+  <link rel="stylesheet" href="../assets/css/animations.css" />
+  <link rel="stylesheet" href="../assets/css/responsive.css" />
+</head>
+<body data-page="payments">
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <div class="main-wrapper">
+      <header class="topbar" id="topbar"></header>
+
+      <main class="page-content" id="page-content">
+        <!-- Payment KPIs -->
+        <section class="kpi-grid">
+          <article class="kpi-card kpi-teal stagger-item">
+            <div class="kpi-top">
+              <div>
+                <div class="kpi-label">Total Collections</div>
+                <div class="kpi-value" id="pay-stat-collected">₹0</div>
+              </div>
+              <div class="kpi-icon"><i data-lucide="indian-rupee"></i></div>
+            </div>
+            <div class="kpi-footer"><span class="text-muted">All verified settlements</span></div>
+          </article>
+
+          <article class="kpi-card kpi-indigo stagger-item">
+            <div class="kpi-top">
+              <div>
+                <div class="kpi-label">Last 30 Days</div>
+                <div class="kpi-value" id="pay-stat-month">₹0</div>
+              </div>
+              <div class="kpi-icon"><i data-lucide="calendar-check"></i></div>
+            </div>
+            <div class="kpi-footer"><span class="text-muted">Recent monthly inflow</span></div>
+          </article>
+
+          <article class="kpi-card kpi-coral stagger-item">
+            <div class="kpi-top">
+              <div>
+                <div class="kpi-label">Total Outstanding</div>
+                <div class="kpi-value" id="pay-stat-outstanding">₹0</div>
+              </div>
+              <div class="kpi-icon"><i data-lucide="clock"></i></div>
+            </div>
+            <div class="kpi-footer"><span class="text-muted">Pending across PGs</span></div>
+          </article>
+
+          <article class="kpi-card kpi-violet stagger-item">
+            <div class="kpi-top">
+              <div>
+                <div class="kpi-label">Digital Payments (UPI / Bank)</div>
+                <div class="kpi-value" id="pay-stat-upi">0%</div>
+              </div>
+              <div class="kpi-icon"><i data-lucide="smartphone"></i></div>
+            </div>
+            <div class="kpi-footer"><span class="text-muted">Share of total collections</span></div>
+          </article>
+        </section>
+
+        <section class="analytics-grid">
+          <!-- Payment History Table -->
+          <div class="card stagger-item">
+            <div class="toolbar">
+              <div class="toolbar-group">
+                <div class="search-input-box">
+                  <i data-lucide="search"></i>
+                  <input type="text" id="pay-search" class="form-control" placeholder="Search customer, reference, or note..." />
+                </div>
+                <select id="pay-pg-filter" class="form-select filter-select" aria-label="Filter payments by PG">
+                  <option value="all">All PGs</option>
+                </select>
+                <select id="pay-method-filter" class="form-select filter-select" aria-label="Filter by payment method">
+                  <option value="all">All Methods</option>
+                  <option value="UPI">UPI</option>
+                  <option value="Cash">Cash</option>
+                  <option value="Bank Transfer">Bank Transfer</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <button type="button" class="btn btn-teal" id="btn-record-payment">
+                <i data-lucide="plus-circle"></i>
+                <span>Record Payment</span>
+              </button>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Customer &amp; PG</th>
+                    <th>Method</th>
+                    <th>Reference / Notes</th>
+                    <th>Amount</th>
+                    <th style="text-align:right;">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="payments-tbody"></tbody>
+              </table>
+            </div>
+            <div id="payments-pagination" class="pagination-bar"></div>
+          </div>
+
+          <!-- Quick Settle Outstanding Dues -->
+          <div class="card stagger-item">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Pending Balances</h2>
+                <p class="card-subtitle">Click Collect to settle full or partial dues</p>
+              </div>
+            </div>
+            <div id="pay-dues-list" class="activity-list"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script src="../assets/js/navigation.js"></script>
+  <script src="../assets/js/payments.js"></script>
+</body>
+</html>

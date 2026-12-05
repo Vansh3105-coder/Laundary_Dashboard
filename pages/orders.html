@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laundry Orders — LaundryDesk</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/images/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/variables.css" />
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  <link rel="stylesheet" href="../assets/css/layout.css" />
+  <link rel="stylesheet" href="../assets/css/components.css" />
+  <link rel="stylesheet" href="../assets/css/dashboard.css" />
+  <link rel="stylesheet" href="../assets/css/animations.css" />
+  <link rel="stylesheet" href="../assets/css/responsive.css" />
+</head>
+<body data-page="orders">
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <div class="main-wrapper">
+      <header class="topbar" id="topbar"></header>
+
+      <main class="page-content" id="page-content">
+        <!-- Interactive Order Status Pipeline -->
+        <section class="pipeline-strip">
+          <div class="pipeline-card stagger-item" data-pipeline-status="Received">
+            <div>
+              <div class="fs-xs fw-600 text-muted">Received</div>
+              <div class="num fw-700" style="font-size:1.55rem;" id="pipeline-received">0</div>
+            </div>
+            <span class="badge badge-sky">Intake</span>
+          </div>
+          <div class="pipeline-card stagger-item" data-pipeline-status="Washing">
+            <div>
+              <div class="fs-xs fw-600 text-muted">Washing</div>
+              <div class="num fw-700" style="font-size:1.55rem;" id="pipeline-washing">0</div>
+            </div>
+            <span class="badge badge-amber">In Machine</span>
+          </div>
+          <div class="pipeline-card stagger-item" data-pipeline-status="Ready">
+            <div>
+              <div class="fs-xs fw-600 text-muted">Ready</div>
+              <div class="num fw-700" style="font-size:1.55rem;" id="pipeline-ready">0</div>
+            </div>
+            <span class="badge badge-violet">Packed</span>
+          </div>
+          <div class="pipeline-card stagger-item" data-pipeline-status="Delivered">
+            <div>
+              <div class="fs-xs fw-600 text-muted">Delivered</div>
+              <div class="num fw-700" style="font-size:1.55rem;" id="pipeline-delivered">0</div>
+            </div>
+            <span class="badge badge-teal">Completed</span>
+          </div>
+        </section>
+
+        <!-- Orders Table Card -->
+        <section class="card stagger-item">
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <div class="search-input-box">
+                <i data-lucide="search"></i>
+                <input type="text" id="order-search" class="form-control" placeholder="Search order ID, customer, or room..." />
+              </div>
+              <select id="order-pg-filter" class="form-select filter-select" aria-label="Filter orders by PG">
+                <option value="all">All PGs</option>
+              </select>
+              <select id="order-status-filter" class="form-select filter-select" aria-label="Filter by laundry status">
+                <option value="all">All Laundry Statuses</option>
+                <option value="Received">Received</option>
+                <option value="Washing">Washing</option>
+                <option value="Ready">Ready</option>
+                <option value="Delivered">Delivered</option>
+              </select>
+              <select id="order-payment-filter" class="form-select filter-select" aria-label="Filter by payment status">
+                <option value="all">All Payment Statuses</option>
+                <option value="Paid">Paid</option>
+                <option value="Partial">Partial</option>
+                <option value="Unpaid">Unpaid</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-primary" id="btn-new-order">
+              <i data-lucide="plus"></i>
+              <span>Create Laundry Order</span>
+            </button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Customer &amp; PG</th>
+                  <th>Received / Due</th>
+                  <th>Items</th>
+                  <th>Amount</th>
+                  <th>Payment</th>
+                  <th>Laundry Status</th>
+                  <th style="text-align:right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="orders-tbody"></tbody>
+            </table>
+          </div>
+          <div id="orders-pagination" class="pagination-bar"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script src="../assets/js/navigation.js"></script>
+  <script src="../assets/js/orders.js"></script>
+</body>
+</html>

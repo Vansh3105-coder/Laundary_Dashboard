@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Settings — LaundryDesk</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/images/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/variables.css" />
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  <link rel="stylesheet" href="../assets/css/layout.css" />
+  <link rel="stylesheet" href="../assets/css/components.css" />
+  <link rel="stylesheet" href="../assets/css/dashboard.css" />
+  <link rel="stylesheet" href="../assets/css/animations.css" />
+  <link rel="stylesheet" href="../assets/css/responsive.css" />
+</head>
+<body data-page="settings">
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <div class="main-wrapper">
+      <header class="topbar" id="topbar"></header>
+
+      <main class="page-content" id="page-content">
+        <form id="settings-form" class="grid-2">
+          <!-- Business Profile -->
+          <section class="card stagger-item">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Business Profile</h2>
+                <p class="card-subtitle">Displayed across headers, reports, and receipts</p>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group full">
+                <label class="form-label" for="set-business-name">Business Name <span class="req">*</span></label>
+                <input type="text" id="set-business-name" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="set-operator-name">Operator Name <span class="req">*</span></label>
+                <input type="text" id="set-operator-name" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="set-phone">Contact Phone</label>
+                <input type="tel" id="set-phone" class="form-control" />
+              </div>
+              <div class="form-group full">
+                <label class="form-label" for="set-email">Business Email</label>
+                <input type="email" id="set-email" class="form-control" />
+              </div>
+              <div class="form-group full">
+                <label class="form-label" for="set-address">Shop / Facility Address</label>
+                <textarea id="set-address" class="form-textarea"></textarea>
+              </div>
+            </div>
+          </section>
+
+          <!-- Regional & Interface Preferences -->
+          <section class="flex-col gap-3">
+            <div class="card stagger-item">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Regional &amp; Interface Preferences</h2>
+                  <p class="card-subtitle">Customize formatting, theme, and layout density</p>
+                </div>
+              </div>
+
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label" for="set-currency">Currency</label>
+                  <select id="set-currency" class="form-select">
+                    <option value="₹">INR (₹)</option>
+                    <option value="$">USD ($)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="set-date-format">Date Format</label>
+                  <select id="set-date-format" class="form-select">
+                    <option value="DD MMM YYYY">04 Dec 2026</option>
+                    <option value="DD/MM/YYYY">04/12/2026</option>
+                    <option value="YYYY-MM-DD">2026-12-04</option>
+                  </select>
+                </div>
+                <div class="form-group full">
+                  <label class="form-label" for="set-theme">Color Theme</label>
+                  <select id="set-theme" class="form-select">
+                    <option value="light">Light — Vibrant SaaS</option>
+                    <option value="dark">Dark — Midnight Slate</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="flex-col gap-2 mt-3">
+                <div class="flex items-center justify-between" style="padding:0.75rem 0;border-top:1px solid var(--border-color);">
+                  <div>
+                    <div class="fw-600 fs-sm">Compact Table Density</div>
+                    <div class="fs-xs text-muted">Fit more rows on screen for faster scanning</div>
+                  </div>
+                  <label class="toggle-switch">
+                    <input type="checkbox" id="set-compact" />
+                    <span class="toggle-track"></span>
+                  </label>
+                </div>
+
+                <div class="flex items-center justify-between" style="padding:0.75rem 0;border-top:1px solid var(--border-color);">
+                  <div>
+                    <div class="fw-600 fs-sm">Smooth Animations &amp; Counters</div>
+                    <div class="fs-xs text-muted">Disable for instant transitions on older devices</div>
+                  </div>
+                  <label class="toggle-switch">
+                    <input type="checkbox" id="set-animations" checked />
+                    <span class="toggle-track"></span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="flex justify-end mt-3">
+                <button type="submit" class="btn btn-primary">
+                  <i data-lucide="save"></i>
+                  <span>Save Preferences</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Local Storage Backup & Reset -->
+            <div class="card stagger-item">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Demo Data &amp; Local Storage</h2>
+                  <p class="card-subtitle">Data is stored locally in your browser via storage.js</p>
+                </div>
+              </div>
+              <div class="flex gap-2 flex-wrap">
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-export-backup">
+                  <i data-lucide="download"></i>
+                  <span>Download JSON Backup</span>
+                </button>
+                <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+                  <i data-lucide="upload"></i>
+                  <span>Restore Backup</span>
+                  <input type="file" id="input-import-backup" accept="application/json" class="hidden" />
+                </label>
+                <button type="button" class="btn btn-danger btn-sm" id="btn-reset-demo">
+                  <i data-lucide="rotate-ccw"></i>
+                  <span>Reset Sample Data</span>
+                </button>
+              </div>
+            </div>
+          </section>
+        </form>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script src="../assets/js/navigation.js"></script>
+</body>
+</html>

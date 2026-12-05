@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PG Management — LaundryDesk</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/images/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/variables.css" />
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  <link rel="stylesheet" href="../assets/css/layout.css" />
+  <link rel="stylesheet" href="../assets/css/components.css" />
+  <link rel="stylesheet" href="../assets/css/dashboard.css" />
+  <link rel="stylesheet" href="../assets/css/animations.css" />
+  <link rel="stylesheet" href="../assets/css/responsive.css" />
+</head>
+<body data-page="pg-management">
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <div class="main-wrapper">
+      <header class="topbar" id="topbar"></header>
+
+      <main class="page-content" id="page-content">
+        <!-- PG Overview KPIs -->
+        <section class="kpi-grid">
+          <article class="kpi-card kpi-indigo stagger-item">
+            <div class="kpi-top">
+              <div>
+                <div class="kpi-label">Total PGs Managed</div>
+                <div class="kpi-value" id="pg-stat-total">0</div>
+              </div>
+              <div class="kpi-icon"><i data-lucide="building-2"></i></div>
+            </div>
+            <div class="kpi-footer"><span class="text-muted">Connected accommodations</span></div>
+          </article>
+
+          <article class="kpi-card kpi-teal stagger-item">
+            <div class="kpi-top">
+              <div>
+                <div class="kpi-label">Active Routes</div>
+                <div class="kpi-value" id="pg-stat-active">0</div>
+              </div>
+              <div class="kpi-icon"><i data-lucide="check-circle"></i></div>
+            </div>
+            <div class="kpi-footer"><span class="text-muted">Currently serviced PGs</span></div>
+          </article>
+
+          <article class="kpi-card kpi-violet stagger-item">
+            <div class="kpi-top">
+              <div>
+                <div class="kpi-label">Total Residents</div>
+                <div class="kpi-value" id="pg-stat-customers">0</div>
+              </div>
+              <div class="kpi-icon"><i data-lucide="users"></i></div>
+            </div>
+            <div class="kpi-footer"><span class="text-muted">Enrolled laundry customers</span></div>
+          </article>
+
+          <article class="kpi-card kpi-coral stagger-item">
+            <div class="kpi-top">
+              <div>
+                <div class="kpi-label">Combined PG Billing</div>
+                <div class="kpi-value" id="pg-stat-revenue">₹0</div>
+              </div>
+              <div class="kpi-icon"><i data-lucide="indian-rupee"></i></div>
+            </div>
+            <div class="kpi-footer"><span class="text-muted">Total billed across all PGs</span></div>
+          </article>
+        </section>
+
+        <!-- Search & Filter Bar -->
+        <section class="toolbar">
+          <div class="toolbar-group">
+            <div class="search-input-box">
+              <i data-lucide="search"></i>
+              <input type="text" id="pg-search" class="form-control" placeholder="Search PG name, address, or contact..." />
+            </div>
+            <select id="pg-status-filter" class="form-select filter-select" aria-label="Filter PGs by status">
+              <option value="all">All Statuses</option>
+              <option value="active">Active Only</option>
+              <option value="inactive">Inactive Only</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-add-pg">
+            <i data-lucide="plus"></i>
+            <span>Add New PG</span>
+          </button>
+        </section>
+
+        <!-- PG Cards Grid -->
+        <section id="pg-cards-grid" class="pg-grid"></section>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script src="../assets/js/navigation.js"></script>
+  <script src="../assets/js/pg-management.js"></script>
+</body>
+</html>

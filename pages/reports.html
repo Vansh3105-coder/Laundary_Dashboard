@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reports &amp; Analytics — LaundryDesk</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/images/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/variables.css" />
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  <link rel="stylesheet" href="../assets/css/layout.css" />
+  <link rel="stylesheet" href="../assets/css/components.css" />
+  <link rel="stylesheet" href="../assets/css/dashboard.css" />
+  <link rel="stylesheet" href="../assets/css/animations.css" />
+  <link rel="stylesheet" href="../assets/css/responsive.css" />
+</head>
+<body data-page="reports">
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <div class="main-wrapper">
+      <header class="topbar" id="topbar"></header>
+
+      <main class="page-content" id="page-content">
+        <!-- Filter & Export Bar -->
+        <section class="card mb-3 stagger-item">
+          <div class="toolbar" style="margin-bottom:0;">
+            <div class="toolbar-group">
+              <select id="rep-range" class="form-select filter-select" aria-label="Date range preset">
+                <option value="30">Last 30 Days</option>
+                <option value="7">Last 7 Days</option>
+                <option value="90">Last 90 Days</option>
+                <option value="all">All Time</option>
+                <option value="custom">Custom Range</option>
+              </select>
+              <input type="date" id="rep-start-date" class="form-control filter-select hidden" aria-label="Start date" />
+              <input type="date" id="rep-end-date" class="form-control filter-select hidden" aria-label="End date" />
+              <select id="rep-pg-filter" class="form-select filter-select" aria-label="Filter report by PG">
+                <option value="all">All PGs</option>
+              </select>
+            </div>
+            <div class="flex gap-2 flex-wrap">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-export-customers-csv">
+                <i data-lucide="download"></i>
+                <span>Customer Billing CSV</span>
+              </button>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-export-report-csv">
+                <i data-lucide="file-spreadsheet"></i>
+                <span>Export Full Report CSV</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Revenue Velocity Row -->
+        <section class="kpi-grid">
+          <article class="kpi-card kpi-indigo stagger-item">
+            <div class="kpi-top">
+              <div>
+                <div class="kpi-label">Daily Revenue (Today)</div>
+                <div class="kpi-value" id="rep-daily">₹0</div>
+              </div>
+              <div class="kpi-icon"><i data-lucide="sun"></i></div>
+            </div>
+            <div class="kpi-footer"><span class="text-muted">Orders received today</span></div>
+          </article>
+
+          <article class="kpi-card kpi-violet stagger-item">
+            <div class="kpi-top">
+              <div>
+                <div class="kpi-label">Weekly Revenue (7d)</div>
+                <div class="kpi-value" id="rep-weekly">₹0</div>
+              </div>
+              <div class="kpi-icon"><i data-lucide="calendar-days"></i></div>
+            </div>
+            <div class="kpi-footer"><span class="text-muted">Past 7 days billing</span></div>
+          </article>
+
+          <article class="kpi-card kpi-teal stagger-item">
+            <div class="kpi-top">
+              <div>
+                <div class="kpi-label">Monthly Revenue (30d)</div>
+                <div class="kpi-value" id="rep-monthly">₹0</div>
+              </div>
+              <div class="kpi-icon"><i data-lucide="trending-up"></i></div>
+            </div>
+            <div class="kpi-footer"><span class="text-muted">Past 30 days billing</span></div>
+          </article>
+
+          <article class="kpi-card kpi-coral stagger-item">
+            <div class="kpi-top">
+              <div>
+                <div class="kpi-label">Clothes Processed</div>
+                <div class="kpi-value" id="rep-clothes">0</div>
+              </div>
+              <div class="kpi-icon"><i data-lucide="shirt"></i></div>
+            </div>
+            <div class="kpi-footer"><span class="text-muted">Garments in selected range</span></div>
+          </article>
+        </section>
+
+        <!-- Financial Summary Row -->
+        <section class="kpi-grid">
+          <article class="kpi-card kpi-teal stagger-item">
+            <div class="kpi-label">Total Collections</div>
+            <div class="kpi-value mt-1" id="rep-collections">₹0</div>
+            <div class="fs-xs text-muted">Recorded cash, UPI &amp; bank inflows</div>
+          </article>
+          <article class="kpi-card kpi-coral stagger-item">
+            <div class="kpi-label">Outstanding Balances</div>
+            <div class="kpi-value mt-1" id="rep-outstanding">₹0</div>
+            <div class="fs-xs text-muted">Uncollected customer dues</div>
+          </article>
+          <article class="kpi-card kpi-violet stagger-item">
+            <div class="kpi-label">Total Expenses</div>
+            <div class="kpi-value mt-1" id="rep-expenses">₹0</div>
+            <div class="fs-xs text-muted">Operational spend in range</div>
+          </article>
+          <article class="kpi-card kpi-indigo stagger-item">
+            <div class="kpi-label">Net Earnings (Collections - Expenses)</div>
+            <div class="kpi-value mt-1" id="rep-net">₹0</div>
+            <div class="fs-xs text-muted">Actual cash-flow surplus</div>
+          </article>
+        </section>
+
+        <!-- Charts Row -->
+        <section class="grid-2 mb-3">
+          <div class="card stagger-item">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">PG-Wise Revenue vs. Collections</h2>
+                <p class="card-subtitle">Compare total billing and collected amounts</p>
+              </div>
+            </div>
+            <div class="chart-container">
+              <canvas id="repPgRevenueChart"></canvas>
+            </div>
+          </div>
+
+          <div class="card stagger-item">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Payment Method Breakdown</h2>
+                <p class="card-subtitle">Distribution across UPI, Cash, Bank Transfer &amp; Other</p>
+              </div>
+            </div>
+            <div class="chart-container">
+              <canvas id="repPaymentMethodChart"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- PG Summary Table -->
+        <section class="card mb-3 stagger-item">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">PG-Wise Financial Performance</h2>
+              <p class="card-subtitle">Orders, volume, billing, collections, and dues per PG</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>PG Name</th>
+                  <th>Orders</th>
+                  <th>Clothes</th>
+                  <th>Billed</th>
+                  <th>Collected</th>
+                  <th>Outstanding</th>
+                  <th>Collection %</th>
+                </tr>
+              </thead>
+              <tbody id="rep-pg-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Customer-Wise Billing Table -->
+        <section class="card stagger-item">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Customer-Wise Billing Ledger</h2>
+              <p class="card-subtitle">Complete billing and settlement breakdown by resident</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Customer</th>
+                  <th>PG &amp; Room</th>
+                  <th>Orders</th>
+                  <th>Clothes</th>
+                  <th>Billed</th>
+                  <th>Paid</th>
+                  <th>Balance</th>
+                </tr>
+              </thead>
+              <tbody id="rep-customer-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script src="../assets/js/navigation.js"></script>
+  <script src="../assets/js/reports.js"></script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customers — LaundryDesk</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/images/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/variables.css" />
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  <link rel="stylesheet" href="../assets/css/layout.css" />
+  <link rel="stylesheet" href="../assets/css/components.css" />
+  <link rel="stylesheet" href="../assets/css/dashboard.css" />
+  <link rel="stylesheet" href="../assets/css/animations.css" />
+  <link rel="stylesheet" href="../assets/css/responsive.css" />
+</head>
+<body data-page="customers">
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <div class="main-wrapper">
+      <header class="topbar" id="topbar"></header>
+
+      <main class="page-content" id="page-content">
+        <!-- Customer Summary Strip -->
+        <section class="kpi-grid">
+          <article class="kpi-card kpi-indigo stagger-item">
+            <div class="kpi-top">
+              <div>
+                <div class="kpi-label">Total Customers</div>
+                <div class="kpi-value" id="cust-stat-total">0</div>
+              </div>
+              <div class="kpi-icon"><i data-lucide="users"></i></div>
+            </div>
+            <div class="kpi-footer"><span class="text-muted">Registered PG residents</span></div>
+          </article>
+
+          <article class="kpi-card kpi-violet stagger-item">
+            <div class="kpi-top">
+              <div>
+                <div class="kpi-label">Total Billed</div>
+                <div class="kpi-value" id="cust-stat-billed">₹0</div>
+              </div>
+              <div class="kpi-icon"><i data-lucide="file-text"></i></div>
+            </div>
+            <div class="kpi-footer"><span class="text-muted">Cumulative laundry billing</span></div>
+          </article>
+
+          <article class="kpi-card kpi-teal stagger-item">
+            <div class="kpi-top">
+              <div>
+                <div class="kpi-label">Total Paid</div>
+                <div class="kpi-value" id="cust-stat-collected">₹0</div>
+              </div>
+              <div class="kpi-icon"><i data-lucide="check-circle-2"></i></div>
+            </div>
+            <div class="kpi-footer"><span class="text-muted">Verified customer payments</span></div>
+          </article>
+
+          <article class="kpi-card kpi-coral stagger-item">
+            <div class="kpi-top">
+              <div>
+                <div class="kpi-label">Outstanding Dues</div>
+                <div class="kpi-value" id="cust-stat-outstanding">₹0</div>
+              </div>
+              <div class="kpi-icon"><i data-lucide="alert-circle"></i></div>
+            </div>
+            <div class="kpi-footer"><span class="text-muted">Remaining balance to collect</span></div>
+          </article>
+        </section>
+
+        <!-- Customers Table Card -->
+        <section class="card stagger-item">
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <div class="search-input-box">
+                <i data-lucide="search"></i>
+                <input type="text" id="cust-search" class="form-control" placeholder="Search name, room, or phone..." />
+              </div>
+              <select id="cust-pg-filter" class="form-select filter-select" aria-label="Filter by PG">
+                <option value="all">All PGs</option>
+              </select>
+              <select id="cust-status-filter" class="form-select filter-select" aria-label="Filter by payment status">
+                <option value="all">All Payment Statuses</option>
+                <option value="Unpaid">Unpaid</option>
+                <option value="Partial">Partial</option>
+                <option value="Paid">Paid</option>
+                <option value="No Orders">No Orders</option>
+              </select>
+              <select id="cust-sort" class="form-select filter-select" aria-label="Sort customers">
+                <option value="outstanding-desc">Highest Dues First</option>
+                <option value="billed-desc">Highest Billing First</option>
+                <option value="name-asc">Name (A - Z)</option>
+                <option value="newest">Newest Joined</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-primary" id="btn-add-customer">
+              <i data-lucide="user-plus"></i>
+              <span>Add Customer</span>
+            </button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Customer</th>
+                  <th>PG &amp; Room</th>
+                  <th>Clothes</th>
+                  <th>Total Billed</th>
+                  <th>Total Paid</th>
+                  <th>Outstanding</th>
+                  <th>Status</th>
+                  <th style="text-align:right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="customers-tbody"></tbody>
+            </table>
+          </div>
+          <div id="customers-pagination" class="pagination-bar"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script src="../assets/js/navigation.js"></script>
+  <script src="../assets/js/customers.js"></script>
+</body>
+</html>

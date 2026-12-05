@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Overview — LaundryDesk</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/variables.css" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="stylesheet" href="assets/css/layout.css" />
+  <link rel="stylesheet" href="assets/css/components.css" />
+  <link rel="stylesheet" href="assets/css/dashboard.css" />
+  <link rel="stylesheet" href="assets/css/animations.css" />
+  <link rel="stylesheet" href="assets/css/responsive.css" />
+</head>
+<body data-page="dashboard">
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <div class="main-wrapper">
+      <header class="topbar" id="topbar"></header>
+
+      <main class="page-content" id="page-content">
+        <!-- Welcome Hero -->
+        <section class="welcome-banner stagger-item">
+          <div class="welcome-copy">
+            <div class="welcome-eyebrow">
+              <i data-lucide="sparkles" style="width:14px;height:14px;"></i>
+              <span id="dash-date-sub">Today's Operations Snapshot</span>
+            </div>
+            <h1 id="dash-greeting">Good morning!</h1>
+            <p>Here's what's happening with your multi-PG laundry operations today.</p>
+          </div>
+
+          <div class="welcome-actions">
+            <select id="dash-pg-filter" class="pg-filter-pill" aria-label="Filter dashboard by PG">
+              <option value="all">All PGs</option>
+            </select>
+            <a href="pages/orders.html?action=new" class="btn btn-hero-white" id="dash-quick-order-btn">
+              <i data-lucide="plus-circle"></i>
+              <span>Quick Add Order</span>
+            </a>
+          </div>
+        </section>
+
+        <!-- KPI Cards -->
+        <section class="kpi-grid">
+          <article class="kpi-card kpi-indigo stagger-item">
+            <div class="kpi-top">
+              <div>
+                <div class="kpi-label">Total Revenue</div>
+                <div class="kpi-value" id="kpi-revenue">₹0</div>
+              </div>
+              <div class="kpi-icon"><i data-lucide="indian-rupee"></i></div>
+            </div>
+            <div class="kpi-footer">
+              <span class="trend-pill trend-up" id="kpi-revenue-trend"><i data-lucide="trending-up" style="width:13px;height:13px;"></i> +12.4%</span>
+              <span class="text-muted" id="kpi-revenue-sub">vs last 30 days</span>
+            </div>
+          </article>
+
+          <article class="kpi-card kpi-coral stagger-item">
+            <div class="kpi-top">
+              <div>
+                <div class="kpi-label">Outstanding Payments</div>
+                <div class="kpi-value" id="kpi-outstanding">₹0</div>
+              </div>
+              <div class="kpi-icon"><i data-lucide="wallet"></i></div>
+            </div>
+            <div class="kpi-footer">
+              <span class="trend-pill trend-down" id="kpi-outstanding-trend">Pending</span>
+              <span class="text-muted" id="kpi-outstanding-sub">0 accounts with dues</span>
+            </div>
+          </article>
+
+          <article class="kpi-card kpi-teal stagger-item">
+            <div class="kpi-top">
+              <div>
+                <div class="kpi-label">Active Customers</div>
+                <div class="kpi-value" id="kpi-customers">0</div>
+              </div>
+              <div class="kpi-icon"><i data-lucide="users"></i></div>
+            </div>
+            <div class="kpi-footer">
+              <span class="trend-pill trend-up" id="kpi-customers-trend">Active</span>
+              <span class="text-muted" id="kpi-customers-sub">Across all PGs</span>
+            </div>
+          </article>
+
+          <article class="kpi-card kpi-violet stagger-item">
+            <div class="kpi-top">
+              <div>
+                <div class="kpi-label">Pending Laundry Orders</div>
+                <div class="kpi-value" id="kpi-pending">0</div>
+              </div>
+              <div class="kpi-icon"><i data-lucide="shirt"></i></div>
+            </div>
+            <div class="kpi-footer">
+              <span class="trend-pill trend-up" id="kpi-pending-trend">In Progress</span>
+              <span class="text-muted" id="kpi-pending-sub">0 ready for delivery</span>
+            </div>
+          </article>
+        </section>
+
+        <!-- Analytics Section -->
+        <section class="analytics-grid">
+          <div class="card stagger-item">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Revenue & Collections Over Time</h2>
+                <p class="card-subtitle">Billed laundry orders vs. recorded collections</p>
+              </div>
+              <div class="tab-pills" id="revenue-period-tabs">
+                <button type="button" class="tab-pill active" data-period="weekly">Weekly</button>
+                <button type="button" class="tab-pill" data-period="monthly">Monthly</button>
+              </div>
+            </div>
+            <div class="chart-container">
+              <canvas id="revenueChart"></canvas>
+            </div>
+          </div>
+
+          <div class="card stagger-item">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">PG-Wise Revenue Comparison</h2>
+                <p class="card-subtitle">Revenue share across accommodations</p>
+              </div>
+            </div>
+            <div class="chart-container-sm">
+              <canvas id="pgComparisonChart"></canvas>
+            </div>
+            <div id="revenue-breakdown-list" class="flex-col gap-2 mt-2"></div>
+          </div>
+        </section>
+
+        <!-- Activity Grid Row 1 -->
+        <section class="grid-2 mb-3">
+          <div class="card stagger-item">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Recent Laundry Orders</h2>
+                <p class="card-subtitle">Latest clothing bundles logged</p>
+              </div>
+              <a href="pages/orders.html" class="btn btn-soft btn-sm" data-nav-link>View All</a>
+            </div>
+            <div id="recent-orders-list" class="activity-list"></div>
+          </div>
+
+          <div class="card stagger-item">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Pending Deliveries</h2>
+                <p class="card-subtitle">Orders awaiting washing, packing, or drop-off</p>
+              </div>
+              <a href="pages/orders.html" class="btn btn-soft btn-sm" data-nav-link>Manage</a>
+            </div>
+            <div id="pending-deliveries-list" class="activity-list"></div>
+          </div>
+        </section>
+
+        <!-- Activity Grid Row 2 -->
+        <section class="grid-2">
+          <div class="card stagger-item">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Recent Payments</h2>
+                <p class="card-subtitle">Latest customer settlements recorded</p>
+              </div>
+              <a href="pages/payments.html" class="btn btn-soft btn-sm" data-nav-link>All Payments</a>
+            </div>
+            <div id="recent-payments-list" class="activity-list"></div>
+          </div>
+
+          <div class="card stagger-item">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Customers With Outstanding Balances</h2>
+                <p class="card-subtitle">Highest pending dues for quick follow-up</p>
+              </div>
+              <a href="pages/payments.html?action=new" class="btn btn-teal btn-sm">Record Payment</a>
+            </div>
+            <div id="outstanding-customers-list" class="activity-list"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="assets/js/storage.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/navigation.js"></script>
+  <script src="assets/js/dashboard.js"></script>
+</body>
+</html>

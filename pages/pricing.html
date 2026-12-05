@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PG Pricing — LaundryDesk</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/images/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/variables.css" />
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  <link rel="stylesheet" href="../assets/css/layout.css" />
+  <link rel="stylesheet" href="../assets/css/components.css" />
+  <link rel="stylesheet" href="../assets/css/dashboard.css" />
+  <link rel="stylesheet" href="../assets/css/animations.css" />
+  <link rel="stylesheet" href="../assets/css/responsive.css" />
+</head>
+<body data-page="pricing">
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <div class="main-wrapper">
+      <header class="topbar" id="topbar"></header>
+
+      <main class="page-content" id="page-content">
+        <div class="info-banner mb-3 stagger-item">
+          <i data-lucide="shield-check" style="width:19px;height:19px;flex-shrink:0;margin-top:2px;"></i>
+          <div>
+            <strong>Historical Price Protection Enabled:</strong> Each PG maintains its own independent rate card. Updating rates here applies only to future laundry orders — previously recorded orders always retain the exact prices charged at creation.
+          </div>
+        </div>
+
+        <section class="analytics-grid">
+          <div class="card stagger-item">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">PG Rate Card Configuration</h2>
+                <p class="card-subtitle">Select a PG to manage clothing categories, rates, and availability</p>
+              </div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <select id="pricing-pg-select" class="form-select filter-select" aria-label="Select PG for pricing"></select>
+                <button type="button" class="btn btn-soft btn-sm" id="btn-add-price-item">
+                  <i data-lucide="plus"></i>
+                  <span>Add Clothing Type</span>
+                </button>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-save-pricing">
+                  <i data-lucide="save"></i>
+                  <span>Save Configuration</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="pricing-list" class="flex-col gap-2"></div>
+          </div>
+
+          <div class="card stagger-item">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Rate Card Summary</h2>
+                <p class="card-subtitle" id="pricing-pg-badge">Selected PG Overview</p>
+              </div>
+            </div>
+            <div id="pricing-summary-meta" class="flex-col gap-3"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script src="../assets/js/navigation.js"></script>
+  <script src="../assets/js/pricing.js"></script>
+</body>
+</html>
