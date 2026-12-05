@@ -1,44 +1,127 @@
 /**
  * LaundryDesk Customer Management Controller
  */
+const LD = window.LaundryDesk;
+let customerPageData = null;
+
+async function loadCustomerPageData() {
+  const { data: pgs, error: pgError } = await window.db
+    .from('pgs')
+    .select('*')
+    .order('created_at', { ascending: true });
+
+  if (pgError) {
+    console.error('PG loading failed:', pgError);
+    LD.UI.showToast('Database Error', 'Could not load PGs.', 'error');
+    return false;
+  }
+
+  const { data: customers, error: customerError } = await window.db
+    .from('customers')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (customerError) {
+    console.error('Customer loading failed:', customerError);
+    LD.UI.showToast('Database Error', 'Could not load customers.', 'error');
+    return false;
+  }
+
+  const localData = LD.Storage.getAll();
+
+  customerPageData = {
+    ...localData,
+
+    pgs: (pgs || []).map(pg => ({
+      id: pg.id,
+      name: pg.name,
+      address: pg.address || '',
+      contactPerson: '',
+      contactNumber: pg.contact_number || '',
+      status: pg.is_active ? 'active' : 'inactive',
+      notes: '',
+      accent: ''
+    })),
+
+    customers: (customers || []).map(c => ({
+      id: c.id,
+      pgId: c.pg_id,
+      name: c.full_name,
+      phone: c.phone || '',
+      room: c.room_number || '',
+      email: c.email || '',
+      address: c.address || '',
+      notes: c.notes || '',
+      isActive: c.is_active,
+      joiningDate: c.created_at
+    }))
+  };
+
+  return true;
+}
+
 (function (LD) {
   let currentPage = 1;
   const PAGE_SIZE = 8;
 
-  function populatePGFilter() {
+  async function populatePGFilter() {
     const select = document.getElementById('cust-pg-filter');
     if (!select) return;
-    const pgs = LD.Storage.getPGs();
+
+    const { data: pgs, error } = await window.db
+      .from('pgs')
+      .select('id, name')
+      .eq('is_active', true)
+      .order('created_at', { ascending: true });
+
+    if (error) {
+      console.error('Failed to load PG filters:', error);
+      LD.UI.showToast('Database Error', 'Could not load PG list.', 'error');
+      return;
+    }
+
     const prev = select.value || 'all';
+
     select.innerHTML = '<option value="all">All PGs</option>' +
-      pgs.map(p => `<option value="${p.id}">${LD.UI.escapeHTML(p.name)}</option>`).join('');
+      (pgs || []).map(p =>
+        `<option value="${p.id}">${LD.UI.escapeHTML(p.name)}</option>`
+      ).join('');
+
     select.value = prev;
   }
 
+
   function getFilteredRows() {
-    const data = LD.Storage.getAll();
+    const data = customerPageData;
+
+    if (!data) return [];
+
     const q = (document.getElementById('cust-search')?.value || '').trim().toLowerCase();
     const pgId = document.getElementById('cust-pg-filter')?.value || 'all';
     const status = document.getElementById('cust-status-filter')?.value || 'all';
     const sortBy = document.getElementById('cust-sort')?.value || 'outstanding-desc';
 
-    let rows = data.customers.map(c => {
-      const pg = data.pgs.find(p => p.id === c.pgId);
-      const fin = LD.Storage.getCustomerFinancials(c.id, data);
-      return { customer: c, pg, fin };
-    });
+    let rows = data.customers
+      .filter(c => c.isActive)
+      .map(c => {
+        const pg = data.pgs.find(p => p.id === c.pgId);
+        const fin = LD.Storage.getCustomerFinancials(c.id, data);
+        return { customer: c, pg, fin };
+      });
 
     if (q) {
       rows = rows.filter(r =>
-        r.customer.name.toLowerCase().includes(q) ||
-        r.customer.room.toLowerCase().includes(q) ||
-        r.customer.phone.toLowerCase().includes(q) ||
-        (r.pg && r.pg.name.toLowerCase().includes(q))
+        (r.customer.name || '').toLowerCase().includes(q) ||
+        (r.customer.room || '').toLowerCase().includes(q) ||
+        (r.customer.phone || '').toLowerCase().includes(q) ||
+        (r.pg?.name || '').toLowerCase().includes(q)
       );
     }
+
     if (pgId !== 'all') {
       rows = rows.filter(r => r.customer.pgId === pgId);
     }
+
     if (status !== 'all') {
       rows = rows.filter(r => r.fin.paymentStatus === status);
     }
@@ -53,6 +136,7 @@
 
     return rows;
   }
+
 
   function renderStats(rows) {
     const totalBilled = rows.reduce((s, r) => s + r.fin.totalBilled, 0);
@@ -90,7 +174,7 @@
           </td>
         </tr>
       `;
-      LD.UI.renderPagination(pagEl, 0, 1, PAGE_SIZE, () => {});
+      LD.UI.renderPagination(pagEl, 0, 1, PAGE_SIZE, () => { });
       LD.UI.refreshIcons();
       return;
     }
@@ -165,14 +249,17 @@
     LD.UI.refreshIcons();
   }
 
+
   function openCustomerForm(existing = null) {
-    const pgs = LD.Storage.getPGs();
+    const pgs = customerPageData?.pgs.filter(p => p.status === 'active') || [];
+
     if (!pgs.length) {
-      LD.UI.showToast('No PG Found', 'Please add at least one PG accommodation first.', 'error');
+      LD.UI.showToast('No PG Found', 'Please add at least one active PG first.', 'error');
       return;
     }
 
     const isEdit = Boolean(existing);
+
     const modal = LD.UI.openModal({
       title: isEdit ? `Edit Customer — ${LD.UI.escapeHTML(existing.name)}` : 'Add New Customer',
       bodyHTML: `
@@ -196,10 +283,6 @@
             <input type="tel" id="cf-phone" class="form-control" placeholder="10-digit mobile number" value="${LD.UI.escapeHTML(existing?.phone || '')}" required />
           </div>
           <div class="form-group">
-            <label class="form-label" for="cf-date">Joining Date</label>
-            <input type="date" id="cf-date" class="form-control" value="${LD.UI.escapeHTML(existing?.joiningDate || LD.UI.todayISO())}" />
-          </div>
-          <div class="form-group full">
             <label class="form-label" for="cf-notes">Laundry Preferences / Notes</label>
             <textarea id="cf-notes" class="form-textarea" placeholder="Optional wash preferences, billing reminders...">${LD.UI.escapeHTML(existing?.notes || '')}</textarea>
           </div>
@@ -211,35 +294,56 @@
       `
     });
 
-    modal.querySelector('#customer-modal-form').addEventListener('submit', (e) => {
+    modal.querySelector('#customer-modal-form').addEventListener('submit', async (e) => {
       e.preventDefault();
+
       const name = modal.querySelector('#cf-name').value.trim();
       const pgId = modal.querySelector('#cf-pg').value;
       const room = modal.querySelector('#cf-room').value.trim();
       const phone = modal.querySelector('#cf-phone').value.trim();
-      const joiningDate = modal.querySelector('#cf-date').value || LD.UI.todayISO();
       const notes = modal.querySelector('#cf-notes').value.trim();
 
-      if (!name || !room || !phone) {
+      if (!name || !room || !phone || !pgId) {
         LD.UI.showToast('Validation Error', 'Please complete all required fields.', 'error');
         return;
       }
 
-      LD.Storage.saveCustomer({
-        id: existing ? existing.id : undefined,
-        name,
-        pgId,
-        room,
+      const customerData = {
+        pg_id: pgId,
+        full_name: name,
+        room_number: room,
         phone,
-        joiningDate,
         notes
-      });
+      };
+
+      let query = window.db.from('customers');
+
+      if (existing) {
+        query = query.update(customerData).eq('id', existing.id);
+      } else {
+        query = query.insert(customerData);
+      }
+
+      const { error } = await query;
+
+      if (error) {
+        console.error('Customer save failed:', error);
+        LD.UI.showToast('Save Failed', error.message, 'error');
+        return;
+      }
 
       LD.UI.closeModal();
-      LD.UI.showToast(isEdit ? 'Customer Updated' : 'Customer Added', `${name} (${room}) saved successfully.`);
+
+      LD.UI.showToast(
+        isEdit ? 'Customer Updated' : 'Customer Added',
+        `${name} (${room}) saved successfully.`
+      );
+
+      await loadCustomerPageData();
       renderTable();
     });
   }
+
 
   function openCustomerProfile(customerId) {
     const data = LD.Storage.getAll();
@@ -319,9 +423,9 @@
             </thead>
             <tbody>
               ${custOrders.length ? custOrders.map(o => {
-                const pInfo = payMap[o.id] || { status: 'Unpaid' };
-                const summary = o.items.map(it => `${it.name} × ${it.qty}`).join(', ');
-                return `
+        const pInfo = payMap[o.id] || { status: 'Unpaid' };
+        const summary = o.items.map(it => `${it.name} × ${it.qty}`).join(', ');
+        return `
                   <tr>
                     <td class="fw-700">${LD.UI.escapeHTML(o.id)}</td>
                     <td class="fs-xs">${LD.UI.formatDate(o.dateReceived)}</td>
@@ -331,7 +435,7 @@
                     <td>${LD.UI.statusBadge(o.status)}</td>
                   </tr>
                 `;
-              }).join('') : `<tr><td colspan="6" class="text-muted fs-sm" style="text-align:center;padding:1.2rem;">No laundry orders recorded yet.</td></tr>`}
+      }).join('') : `<tr><td colspan="6" class="text-muted fs-sm" style="text-align:center;padding:1.2rem;">No laundry orders recorded yet.</td></tr>`}
             </tbody>
           </table>
         </div>
@@ -364,8 +468,13 @@
     });
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
-    populatePGFilter();
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    const loaded = await loadCustomerPageData();
+
+    if (!loaded) return;
+
+    await populatePGFilter();
 
     const params = new URLSearchParams(window.location.search);
     if (params.get('pgId')) {
@@ -390,4 +499,5 @@
       addBtn.addEventListener('click', () => openCustomerForm(null));
     }
   });
+
 })(window.LaundryDesk);

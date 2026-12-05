@@ -7,5 +7,6 @@ const db = createClient(
     SUPABASE_URL,
     SUPABASE_PUBLISHABLE_KEY
 );
+window.db = db;
 
 console.log("LaundryDesk Supabase connected!");

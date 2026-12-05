@@ -242,29 +242,51 @@ window.LaundryDesk = window.LaundryDesk || {};
 
     return { pgs, pricing, customers, orders, payments, expenses, settings };
   }
-
   function loadData() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) {
-        const seed = createSeedData();
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
-        return seed;
-      }
-      const parsed = JSON.parse(raw);
-      if (!parsed || !Array.isArray(parsed.pgs)) {
-        const seed = createSeedData();
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
-        return seed;
-      }
-      return parsed;
-    } catch (err) {
-      console.error('Storage load failed, resetting seed data:', err);
-      const seed = createSeedData();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
-      return seed;
+  const emptyData = {
+    pgs: [],
+    pricing: {},
+    customers: [],
+    orders: [],
+    payments: [],
+    expenses: [],
+    settings: {
+    businessName: '',
+    operatorName: '',
+    phone: '',
+    email: '',
+    address: '',
+    currency: '₹',
+    currencyCode: 'INR',
+    dateFormat: 'DD MMM YYYY',
+    theme: 'light',
+    compactMode: false,
+    animations: true
     }
+  };
+
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+
+    if (!raw) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(emptyData));
+      return emptyData;
+    }
+
+    const parsed = JSON.parse(raw);
+
+    if (!parsed || !Array.isArray(parsed.pgs)) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(emptyData));
+      return emptyData;
+    }
+
+    return parsed;
+  } catch (err) {
+    console.error('Storage load failed:', err);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(emptyData));
+    return emptyData;
   }
+}
 
   function saveData(data) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
@@ -632,10 +654,18 @@ window.LaundryDesk = window.LaundryDesk || {};
       return parsed;
     },
     resetDemoData() {
-      const seed = createSeedData();
-      saveData(seed);
-      return seed;
-    },
+    const data = loadData();
+
+    data.pgs = [];
+    data.pricing = {};
+    data.customers = [];
+    data.orders = [];
+    data.payments = [];
+    data.expenses = [];
+
+    saveData(data);
+    return data;
+  },
 
     // Domain Calculators
     getCustomerFinancials,

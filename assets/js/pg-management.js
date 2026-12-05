@@ -1,9 +1,34 @@
- /**
- * LaundryDesk Multi-PG Management Controller
- */
+/**
+* LaundryDesk Multi-PG Management Controller
+*/
 (function (LD) {
-  function renderPGPage() {
-    const data = LD.Storage.getAll();
+  async function renderPGPage() {
+    const { data: pgs, error } = await window.db
+      .from('pgs')
+      .select('*')
+      .order('created_at', { ascending: true });
+
+    if (error) {
+      console.error('Failed to load PGs:', error);
+      LD.UI.showToast('Database Error', 'Could not load PG accommodations.', 'error');
+      return;
+    }
+
+    const allData = LD.Storage.getAll();
+
+    const data = {
+      ...allData,
+      pgs: (pgs || []).map(pg => ({
+        id: pg.id,
+        name: pg.name,
+        address: pg.address || '',
+        contactPerson: '',
+        contactNumber: pg.contact_number || '',
+        status: pg.is_active ? 'active' : 'inactive',
+        notes: '',
+        accent: ''
+      }))
+    };
     const q = (document.getElementById('pg-search')?.value || '').trim().toLowerCase();
     const statusFilter = document.getElementById('pg-status-filter')?.value || 'all';
 
@@ -118,19 +143,38 @@
       btn.addEventListener('click', () => openPGDetailModal(btn.dataset.viewPg));
     });
     grid.querySelectorAll('[data-edit-pg]').forEach(btn => {
-      btn.addEventListener('click', () => openPGFormModal(LD.Storage.getPGById(btn.dataset.editPg)));
+      btn.addEventListener('click', () => {
+        const pg = data.pgs.find(p => p.id === btn.dataset.editPg);
+        if (pg) openPGFormModal(pg);
+      });
     });
     grid.querySelectorAll('[data-toggle-pg]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const updated = LD.Storage.togglePGStatus(btn.dataset.togglePg);
-        if (updated) {
-          LD.UI.showToast(
-            updated.status === 'active' ? 'PG Activated' : 'PG Deactivated',
-            `${updated.name} is now ${updated.status}.`,
-            'info'
-          );
-          renderPGPage();
+      btn.addEventListener('click', async () => {
+        const pgId = btn.dataset.togglePg;
+        const pg = data.pgs.find(p => p.id === pgId);
+
+        if (!pg) return;
+
+        const newStatus = pg.status !== 'active';
+
+        const { error } = await window.db
+          .from('pgs')
+          .update({ is_active: newStatus })
+          .eq('id', pgId);
+
+        if (error) {
+          console.error('PG status update failed:', error);
+          LD.UI.showToast('Update Failed', error.message, 'error');
+          return;
         }
+
+        LD.UI.showToast(
+          newStatus ? 'PG Activated' : 'PG Deactivated',
+          `${pg.name} is now ${newStatus ? 'active' : 'inactive'}.`,
+          'info'
+        );
+
+        renderPGPage();
       });
     });
 
@@ -178,7 +222,7 @@
       `
     });
 
-    modal.querySelector('#pg-modal-form').addEventListener('submit', (e) => {
+    modal.querySelector('#pg-modal-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const name = modal.querySelector('#pgf-name').value.trim();
       const address = modal.querySelector('#pgf-address').value.trim();
@@ -192,15 +236,36 @@
         return;
       }
 
-      LD.Storage.savePG({
-        id: existing ? existing.id : undefined,
+      const { data: { user }, error: authError } = await window.db.auth.getUser();
+
+      if (authError || !user) {
+        LD.UI.showToast('Authentication Error', 'Please log in again.', 'error');
+        return;
+      }
+
+      const pgData = {
+        owner_id: user.id,
         name,
         address,
-        contactPerson,
-        contactNumber,
-        status,
-        notes
-      });
+        contact_number: contactNumber,
+        is_active: status === 'active'
+      };
+
+      let query = window.db.from('pgs');
+
+      if (existing) {
+        query = query.update(pgData).eq('id', existing.id);
+      } else {
+        query = query.insert(pgData);
+      }
+
+      const { error } = await query;
+
+      if (error) {
+        console.error('PG save failed:', error);
+        LD.UI.showToast('Save Failed', error.message, 'error');
+        return;
+      }
 
       LD.UI.closeModal();
       LD.UI.showToast(
@@ -283,8 +348,8 @@
             <h4 class="fs-md mb-1">Recent Orders (${stats.totalOrders} total)</h4>
             <div class="flex-col gap-1">
               ${recentOrders.length ? recentOrders.map(o => {
-                const c = customers.find(x => x.id === o.customerId);
-                return `
+        const c = customers.find(x => x.id === o.customerId);
+        return `
                   <div class="activity-item" style="padding:0.6rem 0.75rem;">
                     <div style="min-width:0;">
                       <div class="fw-600 fs-xs truncate">${LD.UI.escapeHTML(o.id)} &bull; ${LD.UI.escapeHTML(c ? c.name : 'Resident')}</div>
@@ -296,7 +361,7 @@
                     </div>
                   </div>
                 `;
-              }).join('') : '<div class="fs-xs text-muted" style="padding:0.85rem;background:var(--bg-subtle);border-radius:var(--radius-sm);">No orders recorded yet for this PG.</div>'}
+      }).join('') : '<div class="fs-xs text-muted" style="padding:0.85rem;background:var(--bg-subtle);border-radius:var(--radius-sm);">No orders recorded yet for this PG.</div>'}
             </div>
           </div>
         </div>
